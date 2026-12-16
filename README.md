@@ -65,7 +65,7 @@ GPU_API_TOKEN=x docker compose down
 T=<토큰>; H=https://<노드>.<tailnet>.ts.net
 curl -H "Authorization: Bearer $T" $H/gpu-status
 ```
-노드가 여러 대면 [`check-nodes.sh`](check-nodes.sh)를 쓰고, 새 노드를 붙일 때는 [`NODE-SETUP.md`](NODE-SETUP.md)를 따릅니다.
+노드가 여러 대면 [`check-nodes.sh`](check-nodes.sh)를 쓰고, 새 노드를 붙일 때는 [`NODE-SETUP.md`](NODE-SETUP.md)를 따릅니다. Victus 작업 지시서는 [`HANDOFF-victus.md`](HANDOFF-victus.md)입니다.
 
 ## 겪은 함정
 | 증상 | 원인 / 해결 |
