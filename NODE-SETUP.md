@@ -6,7 +6,7 @@
 ```powershell
 .\pack-node.ps1 -Send <victus의 tailscale 기기명>   # Taildrop 으로 전송
 ```
-Victus 에서 받은 zip 을 원하는 폴더에 풀기 (예: `D:\labs\gpu-server-poc`).
+Victus 에서 받은 zip 을 원하는 폴더에 풀기 (예: `D:\labs\node-lab`).
 
 ## 2. Victus (Windows)
 1. NVIDIA 드라이버 최신 설치
@@ -17,8 +17,9 @@ Victus 에서 받은 zip 을 원하는 폴더에 풀기 (예: `D:\labs\gpu-serve
 
 ## 3. Victus (Ubuntu)
 ```bash
-cd /mnt/<드라이브>/<경로>/gpu-server-poc && bash deploy.sh
+cd /mnt/<드라이브>/<경로>/node-lab && bash deploy.sh
 ```
+그다음 Windows PowerShell 에서 `.\install-autostart.ps1` (로그인 시 자동 기동).
 
 ## 4. 클라이언트(Termux 등)
 `~/.gpu-nodes` 에 setup-node.ps1 이 출력한 줄을 추가하고:

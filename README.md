@@ -49,6 +49,17 @@ cd /mnt/<드라이브>/<경로>/node-lab && bash deploy.sh
 ```
 `deploy.sh`는 Docker 엔진과 NVIDIA Container Toolkit을 설치하고(없을 때만), GPU 패스스루를 확인한 뒤 컨테이너를 빌드해 띄우고 API를 호출해 봅니다.
 
+로그인할 때 자동으로 시작하게 하려면 PowerShell에서 실행합니다(관리자 권한 불필요).
+```powershell
+.\install-autostart.ps1      # 해제: .\install-autostart.ps1 -Uninstall
+```
+작업 스케줄러에 `node-lab WSL keepalive` 작업이 등록됩니다. 로그인하면 창 없이 WSL을 켜 두고, Docker가 컨테이너를 자동으로 올립니다.
+
+컨테이너를 내릴 때는 토큰 변수가 필요합니다. compose 파일에서 이 변수가 필수이기 때문입니다.
+```bash
+GPU_API_TOKEN=x docker compose down
+```
+
 ### 클라이언트 확인 (Termux 등)
 ```bash
 T=<토큰>; H=https://<노드>.<tailnet>.ts.net
@@ -65,9 +76,12 @@ curl -H "Authorization: Bearer $T" $H/gpu-status
 | WSL을 다시 켠 뒤 컨테이너가 `Exited (128)`, `address already in use` | mirrored 모드에서는 Windows와 WSL이 포트를 함께 씁니다. A(`run.ps1`)와 B를 동시에 켜지 마세요. |
 | `docker build`가 아주 느림 | `.venv`(약 3GB)가 빌드 컨텍스트에 들어가서입니다. `.dockerignore`로 제외합니다. |
 | PowerShell 5.1에서 `.ps1`의 한글이 깨짐 | BOM 없는 UTF-8 파일이라서입니다. `.ps1` 파일은 UTF-8 BOM으로 저장합니다. |
-| WSL 터미널을 닫으면 서버가 내려감 | WSL은 Windows가 켜질 때 자동으로 시작되지 않습니다. Ubuntu 창을 열어 두거나, 로그인할 때 시작하도록 작업 스케줄러에 등록합니다. |
+| WSL 터미널을 닫으면 서버가 내려감 | WSL은 Windows가 켜질 때 자동으로 시작되지 않습니다. `install-autostart.ps1`을 실행하세요. `conhost --headless`로 `wsl --exec sleep infinity`를 붙잡아 두어 배포판이 유휴 종료되지 않습니다. |
+| WSL을 끈 상태에서 시작하면 API 응답까지 1분 넘게 걸림 | 정상입니다. WSL 부팅, Docker 기동, 컨테이너 안의 torch import 순서로 진행되며, 실측 60~90초였습니다. |
+| `docker compose down`이 `required variable GPU_API_TOKEN` 오류 | compose에서 토큰을 필수로 지정했기 때문입니다. `GPU_API_TOKEN=x docker compose down`으로 내립니다. |
 
 ## 검증 기록
 - 2026-12-16, RTX 5060 Laptop(`sm_120`), 드라이버 610.91, torch 2.11.0+cu128
   - Windows에서 바로 실행: 휴대폰 LTE → Tailscale → `/gpu-status`, `/compute-sample` 성공
   - WSL2 + Docker: 같은 경로 성공. PC를 재부팅한 뒤에도 컨테이너가 자동으로 떴습니다(`restart: unless-stopped`).
+  - 자동 시작: `wsl --shutdown` 후 작업 스케줄러 작업만으로 터미널 창 없이 API가 올라오고 유지되는 것을 확인했습니다.
