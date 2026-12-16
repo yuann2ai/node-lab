@@ -1,0 +1,5 @@
+.venv/
+.token
+.env
+__pycache__/
+*.log
