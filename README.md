@@ -79,6 +79,10 @@ curl -H "Authorization: Bearer $T" $H/gpu-status
 | WSL 터미널을 닫으면 서버가 내려감 | WSL은 Windows가 켜질 때 자동으로 시작되지 않습니다. `install-autostart.ps1`을 실행하세요. `conhost --headless`로 `wsl --exec sleep infinity`를 붙잡아 두어 배포판이 유휴 종료되지 않습니다. |
 | WSL을 끈 상태에서 시작하면 API 응답까지 1분 넘게 걸림 | 정상입니다. WSL 부팅, Docker 기동, 컨테이너 안의 torch import 순서로 진행되며, 실측 60~90초였습니다. |
 | `docker compose down`이 `required variable GPU_API_TOKEN` 오류 | compose에서 토큰을 필수로 지정했기 때문입니다. `GPU_API_TOKEN=x docker compose down`으로 내립니다. |
+| `setup-node.ps1`이 `.token`을 `[OK]`라고 했는데 파일이 비어 있음 | Windows의 `python`이 Microsoft Store 바로가기(`WindowsApps\python.exe`)뿐이면 토큰 생성이 실패하고 빈 파일만 남습니다. 스크립트를 실행하기 전에 PowerShell로 직접 만듭니다: `$b=New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [IO.File]::WriteAllText("$PWD\.token", [Convert]::ToBase64String($b).TrimEnd('=').Replace('+','-').Replace('/','_'))` (2026-12-19 Victus). |
+| `setup-node.ps1` 마지막 안내의 `cd` 경로가 빈칸 | `wsl wslpath -a "$PWD"`가 빈 값을 돌려줍니다. 경로는 직접 바꿔 씁니다. 예: `D:\labs\node-lab`이면 `/mnt/d/labs/node-lab`. |
+| WSL 설치 후 "가상화가 활성화되지 않아 WSL2를 시작할 수 없음" | `wsl --install`이 가상 머신 플랫폼을 켰더라도 재부팅해야 적용됩니다. 재부팅 후 `wsl --install -d Ubuntu-24.04`를 다시 실행합니다. |
+| 드라이버가 CUDA 12.8보다 낮음 (566.43 = CUDA 12.7) | Victus(RTX 4060)에서는 cu128 torch와 `nvidia/cuda:12.8.1` 검증 컨테이너가 모두 정상으로 동작했습니다. 드라이버를 올려야 한다면 nvlog 과다 기록 버그가 있는 621.14·621.24는 피합니다. |
 
 ## 검증 기록
 - 2026-12-16, RTX 5060 Laptop(`sm_120`), 드라이버 610.91, torch 2.11.0+cu128
